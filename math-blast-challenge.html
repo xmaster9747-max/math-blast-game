@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Blast Challenge</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2311131a'/%3E%3Crect x='13' y='10' width='32' height='44' rx='6' fill='%23f7f4ea'/%3E%3Crect x='18' y='16' width='22' height='9' rx='3' fill='%234f7cff'/%3E%3Ccircle cx='20' cy='33' r='3' fill='%232bc99c'/%3E%3Ccircle cx='30' cy='33' r='3' fill='%23f3b33d'/%3E%3Ccircle cx='20' cy='43' r='3' fill='%23f45d5d'/%3E%3Ccircle cx='30' cy='43' r='3' fill='%2311131a'/%3E%3Cpath d='M43 7 29 35h10l-5 22 17-31H40z' fill='%23f3b33d' stroke='%2311131a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #11131a;
+    --panel: #1d2230;
+    --panel-2: #232938;
+    --line: #353d52;
+    --text: #f7f4ea;
+    --muted: #b9c0cf;
+    --easy: #2bc99c;
+    --normal: #f3b33d;
+    --hard: #f45d5d;
+    --blue: #4f7cff;
+    --ink: #11131a;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      var(--bg);
+    background-size: 34px 34px;
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  .intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      #11131a;
+    background-size: 34px 34px;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .intro-screen.exit {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  .intro-sweep {
+    position: absolute;
+    width: 150%;
+    height: 120px;
+    background: linear-gradient(90deg, transparent, rgba(79, 124, 255, 0.24), rgba(43, 201, 156, 0.24), transparent);
+    transform: rotate(-18deg);
+    animation: sweep 3.2s ease-in-out infinite;
+  }
+
+  @keyframes sweep {
+    0% {
+      translate: -85vw -24vh;
+    }
+    100% {
+      translate: 85vw 24vh;
+    }
+  }
+
+  .intro-symbol {
+    position: absolute;
+    color: rgba(247, 244, 234, 0.12);
+    font-size: clamp(2.2rem, 8vw, 7rem);
+    font-weight: 950;
+    animation: drift 5.5s ease-in-out infinite alternate;
+  }
+
+  .intro-symbol.symbol-a {
+    top: 13%;
+    left: 10%;
+    color: rgba(43, 201, 156, 0.22);
+  }
+
+  .intro-symbol.symbol-b {
+    top: 18%;
+    right: 12%;
+    color: rgba(243, 179, 61, 0.22);
+    animation-delay: -1.2s;
+  }
+
+  .intro-symbol.symbol-c {
+    bottom: 16%;
+    left: 15%;
+    color: rgba(244, 93, 93, 0.22);
+    animation-delay: -2.2s;
+  }
+
+  .intro-symbol.symbol-d {
+    right: 13%;
+    bottom: 12%;
+    color: rgba(79, 124, 255, 0.24);
+    animation-delay: -3s;
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateY(-10px) rotate(-7deg);
+    }
+    to {
+      transform: translateY(18px) rotate(7deg);
+    }
+  }
+
+  .intro-card {
+    position: relative;
+    width: min(620px, 100%);
+    min-height: 390px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  .intro-logo {
+    width: clamp(92px, 18vw, 142px);
+    height: clamp(92px, 18vw, 142px);
+    border-radius: 8px;
+    margin: 0 auto 24px;
+    display: grid;
+    place-items: center;
+    background: #f7f4ea;
+    color: #11131a;
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 950;
+    box-shadow: 10px 10px 0 #2bc99c, -10px -10px 0 #4f7cff;
+    animation: logoPop 0.8s cubic-bezier(.18,.89,.32,1.28) both, logoPulse 2.6s ease-in-out 1s infinite;
+  }
+
+  .game-icon {
+    --face-border: 3px;
+    --key-gap: 11px;
+    position: relative;
+    overflow: visible;
+  }
+
+  .calc-face {
+    position: absolute;
+    left: 18%;
+    top: 16%;
+    width: 52%;
+    height: 68%;
+    border-radius: 10%;
+    background: #11131a;
+    box-shadow: inset 0 0 0 var(--face-border) #11131a;
+  }
+
+  .calc-face::before {
+    content: "";
+    position: absolute;
+    left: 16%;
+    top: 12%;
+    width: 68%;
+    height: 22%;
+    border-radius: 8px;
+    background: #4f7cff;
+  }
+
+  .calc-face::after {
+    content: "";
+    position: absolute;
+    left: 17%;
+    top: 48%;
+    width: 16%;
+    height: 16%;
+    border-radius: 50%;
+    background: #2bc99c;
+    box-shadow:
+      var(--key-gap) 0 0 #f3b33d,
+      0 var(--key-gap) 0 #f45d5d,
+      var(--key-gap) var(--key-gap) 0 #f7f4ea;
+  }
+
+  .calc-bolt {
+    position: absolute;
+    right: 10%;
+    top: 6%;
+    width: 36%;
+    height: 58%;
+    background: #f3b33d;
+    clip-path: polygon(52% 0, 12% 54%, 47% 54%, 30% 100%, 92% 38%, 56% 38%);
+    filter: drop-shadow(0 4px 0 #11131a);
+    transform: rotate(8deg);
+  }
+
+  .intro-logo .calc-face {
+    --face-border: 5px;
+    --key-gap: 28px;
+  }
+
+  @keyframes logoPop {
+    from {
+      opacity: 0;
+      transform: translateY(22px) scale(0.65) rotate(-8deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes logoPulse {
+    0%, 100% {
+      box-shadow: 10px 10px 0 #2bc99c, -10px -10px 0 #4f7cff;
+    }
+    50% {
+      box-shadow: 14px 14px 0 #f3b33d, -14px -14px 0 #f45d5d;
+    }
+  }
+
+  .intro-name {
+    margin: 0;
+    font-size: clamp(3.1rem, 10vw, 7rem);
+    line-height: 0.9;
+    font-weight: 950;
+    letter-spacing: 0;
+    animation: titleIn 0.65s ease-out 0.2s both;
+  }
+
+  .intro-line {
+    width: min(360px, 75vw);
+    height: 8px;
+    margin: 22px auto 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #2bc99c 0 33%, #f3b33d 33% 66%, #f45d5d 66% 100%);
+    animation: lineGrow 0.55s ease-out 0.55s both;
+  }
+
+  .intro-copy {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    font-weight: 800;
+    animation: titleIn 0.65s ease-out 0.75s both;
+  }
+
+  .intro-start {
+    min-width: min(280px, 100%);
+    min-height: 60px;
+    margin-top: 30px;
+    border: 0;
+    border-radius: 8px;
+    padding: 14px 24px;
+    cursor: pointer;
+    background: #f7f4ea;
+    color: #11131a;
+    font-weight: 950;
+    font-size: 1.1rem;
+    box-shadow: 0 10px 0 #2b3144;
+    animation: titleIn 0.65s ease-out 0.95s both, startBounce 1.8s ease-in-out 1.3s infinite;
+  }
+
+  .intro-start:hover {
+    transform: translateY(-2px);
+  }
+
+  .intro-start:active {
+    transform: translateY(7px);
+    box-shadow: 0 3px 0 #2b3144;
+  }
+
+  .exit-game-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 18;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f7f4ea;
+    color: #11131a;
+    cursor: pointer;
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 900;
+    box-shadow: 0 8px 0 #2b3144;
+  }
+
+  .exit-game-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .exit-game-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #2b3144;
+  }
+
+  .music-toggle-btn {
+    position: fixed;
+    top: 16px;
+    right: 68px;
+    z-index: 18;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f7f4ea;
+    color: #11131a;
+    cursor: pointer;
+    font-size: 1.4rem;
+    line-height: 1;
+    font-weight: 900;
+    box-shadow: 0 8px 0 #2b3144;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s;
+  }
+
+  .music-toggle-btn.muted {
+    background: #353d52;
+    color: #b9c0cf;
+    box-shadow: 0 8px 0 #1a1f2e;
+  }
+
+  .music-toggle-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .music-toggle-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #2b3144;
+  }
+
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    place-items: center;
+    padding: 18px;
+    background: rgba(17, 19, 26, 0.72);
+  }
+
+  .confirm-overlay.visible {
+    display: grid;
+  }
+
+  .confirm-box {
+    width: min(390px, 100%);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #202638;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.42);
+    animation: show 0.2s ease-out both;
+  }
+
+  .confirm-title {
+    font-size: 1.8rem;
+    font-weight: 950;
+    line-height: 1.1;
+  }
+
+  .confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  @keyframes titleIn {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes lineGrow {
+    from {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    to {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes startBounce {
+    0%, 100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -5px;
+    }
+  }
+
+  .app {
+    width: min(980px, 100%);
+    min-height: min(700px, calc(100vh - 36px));
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: rgba(29, 34, 48, 0.96);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.36);
+  }
+
+  .app[hidden],
+  .game-select-page[hidden] {
+    display: none;
+  }
+
+  .game-select-page {
+    width: min(980px, 100%);
+    min-height: min(700px, calc(100vh - 36px));
+    display: grid;
+    place-items: center;
+    padding: clamp(20px, 5vw, 54px);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background:
+      linear-gradient(120deg, rgba(43, 201, 156, 0.13), transparent 34%),
+      linear-gradient(240deg, rgba(255, 207, 69, 0.16), transparent 36%),
+      rgba(29, 34, 48, 0.96);
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.36);
+    overflow: hidden;
+    position: relative;
+    animation: show 0.28s ease-out both;
+  }
+
+  .game-select-page::before {
+    content: "+  -  x  /";
+    position: absolute;
+    left: 6%;
+    top: 7%;
+    color: rgba(247, 244, 234, 0.08);
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 950;
+    pointer-events: none;
+  }
+
+  .game-select-inner {
+    width: min(760px, 100%);
+    position: relative;
+    z-index: 1;
+  }
+
+  .status-panel {
+    background: #171b25;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: minmax(170px, 0.85fr) minmax(300px, 1.45fr) minmax(210px, 0.8fr);
+    grid-template-areas: "brand levels score";
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand {
+    grid-area: brand;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 54px;
+    height: 54px;
+    border-radius: 8px;
+    background: #f7f4ea;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 1.3rem;
+    box-shadow: 6px 6px 0 #2bc99c;
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+
+  .subtle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .score-grid {
+    grid-area: score;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .score-card {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .score-label {
+    color: var(--muted);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .score-number {
+    margin-top: 3px;
+    font-size: 1.35rem;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .level-list {
+    grid-area: levels;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .level-row {
+    min-height: 40px;
+    display: grid;
+    grid-template-columns: 6px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--muted);
+  }
+
+  .level-row.active {
+    border-color: var(--blue);
+    color: var(--text);
+  }
+
+  .level-row.complete {
+    color: var(--text);
+  }
+
+  .stripe {
+    width: 6px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--easy);
+  }
+
+  .stripe.normal {
+    background: var(--normal);
+  }
+
+  .stripe.hard {
+    background: var(--hard);
+  }
+
+  .level-name {
+    font-weight: 850;
+  }
+
+  .level-points {
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .art {
+    display: none;
+    margin-top: auto;
+    min-height: 150px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #202638;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .stage {
+    padding: clamp(18px, 4vw, 40px);
+    display: grid;
+    align-content: center;
+  }
+
+  .screen {
+    display: none;
+    animation: show 0.22s ease-out both;
+  }
+
+  .screen.visible {
+    display: block;
+  }
+
+  @keyframes show {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .menu-title {
+    font-size: clamp(2rem, 4vw, 3.8rem);
+    line-height: 0.98;
+    font-weight: 950;
+    max-width: 10ch;
+  }
+
+  .game-select-inner,
+  #menuScreen {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .game-select-inner::before,
+  #menuScreen::before {
+    content: "";
+    position: absolute;
+    inset: -28px;
+    z-index: -1;
+    border: 1px solid rgba(247, 244, 234, 0.08);
+    border-radius: 8px;
+    background:
+      linear-gradient(120deg, rgba(43, 201, 156, 0.12), transparent 30%),
+      linear-gradient(240deg, rgba(244, 93, 93, 0.12), transparent 35%);
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  .game-select-page:not([hidden]) .game-select-inner::before,
+  #menuScreen.visible::before {
+    animation: chooseGlow 0.7s ease-out 0.08s both, chooseFloat 4.5s ease-in-out 0.8s infinite alternate;
+  }
+
+  .game-select-page:not([hidden]) .summary-kicker,
+  #menuScreen.visible .summary-kicker {
+    animation: choiceTextIn 0.45s ease-out both;
+  }
+
+  .game-select-page:not([hidden]) .menu-title,
+  #menuScreen.visible .menu-title {
+    animation: choiceTextIn 0.55s cubic-bezier(.18,.89,.32,1.2) 0.08s both;
+  }
+
+  .game-pick-actions,
+  .menu-actions,
+  .choice-grid,
+  .summary-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .menu-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-pick-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-pick-btn {
+    min-height: 170px;
+    display: grid;
+    align-content: space-between;
+    text-align: left;
+    gap: 18px;
+  }
+
+  .game-pick-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: rgba(17, 19, 26, 0.18);
+    color: #11131a;
+    font-size: 2rem;
+    font-weight: 950;
+  }
+
+  .game-pick-name {
+    display: block;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    line-height: 1;
+  }
+
+  .game-pick-note {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    font-weight: 800;
+    opacity: 0.76;
+  }
+
+  .game-pick-actions .action-btn {
+    position: relative;
+    overflow: hidden;
+    animation: levelChoiceIn 0.58s cubic-bezier(.18,.89,.32,1.24) backwards, levelBreathe 2.8s ease-in-out 1s infinite;
+  }
+
+  .game-pick-actions .action-btn:nth-child(1) {
+    animation-delay: 0.18s, 1.2s;
+  }
+
+  .game-pick-actions .action-btn:nth-child(2) {
+    animation-delay: 0.34s, 1.4s;
+  }
+
+  .game-pick-actions .action-btn:nth-child(3) {
+    animation-delay: 0.5s, 1.6s;
+  }
+
+  .menu-actions .action-btn {
+    position: relative;
+    overflow: hidden;
+    transform-origin: center;
+  }
+
+  .menu-actions .action-btn::before {
+    content: "";
+    position: absolute;
+    top: -80%;
+    bottom: -80%;
+    left: -70%;
+    width: 45%;
+    background: rgba(255, 255, 255, 0.36);
+    transform: rotate(18deg);
+    animation: buttonShine 3s ease-in-out infinite;
+  }
+
+  #menuScreen.visible .menu-actions .action-btn {
+    animation: levelChoiceIn 0.55s cubic-bezier(.18,.89,.32,1.24) backwards, levelBreathe 2.8s ease-in-out 1s infinite;
+  }
+
+  #menuScreen.visible .menu-actions .action-btn:nth-child(1) {
+    animation-delay: 0.18s, 1.2s;
+  }
+
+  #menuScreen.visible .menu-actions .action-btn:nth-child(2) {
+    animation-delay: 0.32s, 1.35s;
+  }
+
+  #menuScreen.visible .menu-actions .action-btn:nth-child(3) {
+    animation-delay: 0.46s, 1.5s;
+  }
+
+  .menu-actions .action-btn:hover {
+    transform: translateY(-6px) scale(1.03);
+  }
+
+  .menu-actions .action-btn:nth-child(2)::before {
+    animation-delay: 0.35s;
+  }
+
+  .menu-actions .action-btn:nth-child(3)::before {
+    animation-delay: 0.7s;
+  }
+
+  .time-finder-wrap {
+    display: grid;
+    grid-template-columns: minmax(240px, 330px) 1fr;
+    gap: clamp(18px, 4vw, 34px);
+    align-items: center;
+  }
+
+  .clock-face {
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 330px;
+    margin: 0 auto;
+    border-radius: 22px;
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.7), transparent 35%),
+      #a8ecff;
+    border: 4px solid #f7f4ea;
+    box-shadow: 10px 10px 0 #ff7aa8, -8px -8px 0 #ffcf45, 0 20px 44px rgba(0, 0, 0, 0.28);
+    padding: 10px;
+    display: grid;
+    place-items: center;
+  }
+
+  .clock-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .clock-outer {
+    fill: #fff7c9;
+    stroke: #11131a;
+    stroke-width: 5;
+  }
+
+  .clock-inner {
+    fill: none;
+    stroke: rgba(255, 122, 168, 0.5);
+    stroke-width: 3;
+    stroke-dasharray: 6 8;
+  }
+
+  .clock-bell {
+    fill: #ffcf45;
+    stroke: #11131a;
+    stroke-width: 4;
+  }
+
+  .clock-foot {
+    fill: #4f7cff;
+    stroke: #11131a;
+    stroke-width: 4;
+  }
+
+  .clock-tick {
+    stroke: #4f7cff;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .clock-tick.small {
+    stroke: rgba(17, 19, 26, 0.34);
+    stroke-width: 3;
+  }
+
+  .clock-number {
+    color: #11131a;
+    fill: #11131a;
+    font-size: 17px;
+    font-weight: 950;
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  .clock-eye {
+    fill: #11131a;
+  }
+
+  .clock-cheek {
+    fill: #ff9fbd;
+    opacity: 0.78;
+  }
+
+  .clock-smile {
+    fill: none;
+    stroke: #11131a;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .clock-spark {
+    fill: #2bc99c;
+    stroke: #11131a;
+    stroke-width: 2;
+  }
+
+  .clock-hand {
+    stroke-linecap: round;
+    transition: transform 0.25s ease;
+  }
+
+  .clock-hand.hour {
+    stroke: #11131a;
+    stroke-width: 9;
+  }
+
+  .clock-hand.minute {
+    stroke: #ff5f7a;
+    stroke-width: 6;
+  }
+
+  .clock-center {
+    fill: #4f7cff;
+    stroke: #f7f4ea;
+    stroke-width: 3;
+  }
+
+  .time-form {
+    display: grid;
+    gap: 14px;
+  }
+
+  .time-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .time-input-box {
+    display: grid;
+    gap: 8px;
+  }
+
+  .time-input-box label {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .time-input-box input,
+  .time-input-box select {
+    width: 100%;
+    min-height: 60px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #171b25;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: 950;
+    padding: 10px 12px;
+    outline: none;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .time-input-box input:focus,
+  .time-input-box select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.2);
+  }
+
+  .cashier-wrap {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(240px, 0.78fr);
+    gap: clamp(18px, 4vw, 34px);
+    align-items: stretch;
+  }
+
+  .store-board,
+  .cashier-board {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #171b25;
+    padding: 16px;
+  }
+
+  .customer-card {
+    min-height: 82px;
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    align-items: center;
+    gap: 12px;
+    border-radius: 8px;
+    background: #fff7c9;
+    color: #11131a;
+    padding: 12px;
+    font-weight: 900;
+    box-shadow: 6px 6px 0 #ff7aa8;
+  }
+
+  .customer-face {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #ffcf45;
+    color: #11131a;
+    font-size: 2rem;
+    border: 3px solid #11131a;
+  }
+
+  .store-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .store-item {
+    min-height: 112px;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    grid-template-areas:
+      "picture name"
+      "picture price";
+    align-content: center;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #202638;
+    padding: 12px;
+  }
+
+  .item-picture {
+    grid-area: picture;
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #f7f4ea;
+    border: 2px solid rgba(17, 19, 26, 0.42);
+    box-shadow: inset 0 -5px 0 rgba(17, 19, 26, 0.08), 0 4px 0 rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+  }
+
+  .item-picture svg {
+    width: 58px;
+    height: 58px;
+    display: block;
+  }
+
+  .item-name {
+    grid-area: name;
+    align-self: end;
+    color: var(--text);
+    font-weight: 900;
+  }
+
+  .price-tag {
+    grid-area: price;
+    align-self: start;
+    justify-self: start;
+    border-radius: 8px;
+    background: var(--easy);
+    color: #11131a;
+    padding: 5px 9px;
+    font-weight: 950;
+  }
+
+  .money-card {
+    display: grid;
+    gap: 10px;
+  }
+
+  .money-line {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #202638;
+    padding: 12px;
+    font-weight: 900;
+  }
+
+  .money-value {
+    color: #ffcf45;
+    font-size: 1.8rem;
+    line-height: 1;
+    font-weight: 950;
+  }
+
+  .cashier-answer {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .cashier-answer label {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cashier-selected {
+    min-height: 64px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #11131a;
+    color: var(--text);
+    font-size: 1.7rem;
+    font-weight: 950;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .money-note {
+    min-height: 74px;
+    border: 2px solid #11131a;
+    border-radius: 8px;
+    background: #fffdf7;
+    color: #11131a;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 950;
+    padding: 6px;
+    box-shadow: 0 5px 0 rgba(17, 19, 26, 0.72);
+    transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .note-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 58px;
+    overflow: hidden;
+    border: 2px solid rgba(17, 19, 26, 0.52);
+    border-radius: 6px;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.44), transparent 16%, transparent 84%, rgba(255, 255, 255, 0.34)),
+      linear-gradient(135deg, #c7ffd7, #54c878);
+  }
+
+  .note-art::before,
+  .note-art::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed rgba(17, 19, 26, 0.34);
+    border-radius: 5px;
+  }
+
+  .note-art::after {
+    inset: auto;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    height: 5px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.42);
+    transform: translateY(-50%);
+  }
+
+  .note-value {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(1.2rem, 2.5vw, 1.75rem);
+    line-height: 1;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.56);
+  }
+
+  .note-rs {
+    position: absolute;
+    z-index: 1;
+    left: 8px;
+    bottom: 6px;
+    font-size: 0.64rem;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  .note-seal {
+    position: absolute;
+    z-index: 1;
+    right: 8px;
+    top: 8px;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(17, 19, 26, 0.42);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.46);
+  }
+
+  .note-one .note-art {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.44), transparent 16%, transparent 84%, rgba(255, 255, 255, 0.34)),
+      linear-gradient(135deg, #c7ffd7, #54c878);
+  }
+
+  .note-five .note-art {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.46), transparent 16%, transparent 84%, rgba(255, 255, 255, 0.34)),
+      linear-gradient(135deg, #fff0a3, #f4b84f);
+  }
+
+  .note-ten .note-art {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.46), transparent 16%, transparent 84%, rgba(255, 255, 255, 0.34)),
+      linear-gradient(135deg, #cde2ff, #6fa2ff);
+  }
+
+  .note-fifty .note-art {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.44), transparent 16%, transparent 84%, rgba(255, 255, 255, 0.34)),
+      linear-gradient(135deg, #ffd2e4, #f47ba7);
+  }
+
+  .note-hundred .note-art {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.46), transparent 16%, transparent 84%, rgba(255, 255, 255, 0.34)),
+      linear-gradient(135deg, #ead6ff, #a778f0);
+  }
+
+  .money-note:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+  }
+
+  .money-note:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(17, 19, 26, 0.72);
+  }
+
+  .money-note:disabled {
+    cursor: default;
+    opacity: 0.62;
+    box-shadow: none;
+  }
+
+  @keyframes chooseGlow {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes chooseFloat {
+    from {
+      transform: translateY(0) scale(1);
+    }
+    to {
+      transform: translateY(-8px) scale(1.01);
+    }
+  }
+
+  @keyframes choiceTextIn {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes levelChoiceIn {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.86);
+    }
+    65% {
+      opacity: 1;
+      transform: translateY(-7px) scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes levelBreathe {
+    0%, 100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -4px;
+    }
+  }
+
+  @keyframes buttonShine {
+    0%, 55% {
+      left: -75%;
+    }
+    78%, 100% {
+      left: 130%;
+    }
+  }
+
+  .action-btn,
+  .answer-btn,
+  .ghost-btn {
+    min-height: 54px;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-weight: 900;
+    color: var(--ink);
+    transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+  }
+
+  .action-btn:hover,
+  .answer-btn:hover,
+  .ghost-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+
+  .action-btn:active,
+  .answer-btn:active,
+  .ghost-btn:active {
+    transform: translateY(0);
+  }
+
+  .action-btn.easy {
+    background: var(--easy);
+  }
+
+  .action-btn.normal {
+    background: var(--normal);
+  }
+
+  .action-btn.hard {
+    background: var(--hard);
+    color: #fff;
+  }
+
+  .ghost-btn {
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--line);
+  }
+
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .pill {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    color: var(--muted);
+    font-weight: 850;
+    font-size: 0.9rem;
+  }
+
+  .timer-wrap {
+    height: 12px;
+    background: #121620;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--easy);
+    transform-origin: left center;
+    transition: width 0.08s linear;
+  }
+
+  .question-card {
+    background: #202638;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: clamp(18px, 4vw, 32px);
+  }
+
+  .question-text {
+    min-height: 96px;
+    display: flex;
+    align-items: center;
+    font-size: clamp(2.2rem, 7vw, 4.7rem);
+    font-weight: 950;
+    line-height: 1;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .choice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .answer-btn {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    color: var(--text);
+    background: #2b3144;
+    border: 1px solid var(--line);
+  }
+
+  .answer-btn[disabled] {
+    cursor: default;
+    filter: none;
+    transform: none;
+  }
+
+  .answer-label {
+    width: 30px;
+    height: 30px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 8px;
+    color: var(--ink);
+    background: #f7f4ea;
+    flex: 0 0 auto;
+  }
+
+  .answer-value {
+    flex: 1;
+    font-size: 1.4rem;
+    line-height: 1;
+    text-align: right;
+  }
+
+  .answer-btn.correct {
+    background: rgba(43, 201, 156, 0.22);
+    border-color: var(--easy);
+  }
+
+  .answer-btn.wrong {
+    background: rgba(244, 93, 93, 0.22);
+    border-color: var(--hard);
+  }
+
+  .feedback {
+    min-height: 32px;
+    margin-top: 16px;
+    color: var(--muted);
+    font-weight: 850;
+  }
+
+  .feedback-correct {
+    color: var(--easy);
+  }
+
+  .feedback-wrong {
+    color: var(--hard);
+  }
+
+  .next-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .next-row .action-btn {
+    min-width: 150px;
+    background: var(--blue);
+    color: #fff;
+    display: none;
+  }
+
+  .summary-card {
+    background: #202638;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: clamp(20px, 4vw, 34px);
+  }
+
+  .summary-kicker {
+    color: var(--muted);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .summary-title {
+    margin-top: 8px;
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1;
+    font-weight: 950;
+  }
+
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .stat {
+    min-height: 90px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px;
+    background: #171b25;
+  }
+
+  .stat-value {
+    margin-top: 8px;
+    font-size: clamp(1.45rem, 4vw, 2.4rem);
+    line-height: 1;
+    font-weight: 950;
+  }
+
+  .final-breakdown {
+    margin-top: 20px;
+    display: grid;
+    gap: 9px;
+  }
+
+  .breakdown-row {
+    min-height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--muted);
+    background: #171b25;
+    font-weight: 800;
+  }
+
+  @media (max-width: 760px) {
+    body {
+      padding: 10px;
+      align-items: start;
+    }
+
+    .app {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+
+    .status-panel {
+      border-bottom: 1px solid var(--line);
+      padding: 16px;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "levels"
+        "score"
+        "brand";
+      gap: 10px;
+    }
+
+    .brand {
+      justify-content: center;
+    }
+
+    .score-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .game-pick-actions,
+    .level-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .game-pick-actions,
+    .time-finder-wrap,
+    .cashier-wrap {
+      grid-template-columns: 1fr;
+    }
+
+    .time-inputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .game-pick-btn {
+      min-height: 130px;
+    }
+
+    .level-row {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 4px;
+      padding: 7px 6px;
+    }
+
+    .stripe {
+      width: 100%;
+      height: 4px;
+    }
+
+    .art {
+      display: none;
+    }
+
+    .menu-actions,
+    .choice-grid,
+    .summary-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .stage {
+      padding: 16px;
+      align-content: start;
+    }
+
+    .question-text {
+      min-height: 82px;
+    }
+
+    .store-items {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<section class="intro-screen" id="introScreen" aria-label="Game intro">
+  <div class="intro-sweep" aria-hidden="true"></div>
+  <div class="intro-symbol symbol-a" aria-hidden="true">+</div>
+  <div class="intro-symbol symbol-b" aria-hidden="true">x</div>
+  <div class="intro-symbol symbol-c" aria-hidden="true">=</div>
+  <div class="intro-symbol symbol-d" aria-hidden="true">%</div>
+  <div class="intro-card">
+    <div>
+      <div class="intro-logo game-icon" aria-hidden="true">
+        <span class="calc-face"></span>
+        <span class="calc-bolt"></span>
+      </div>
+      <h1 class="intro-name">Math Blast</h1>
+      <div class="intro-line" aria-hidden="true"></div>
+      <p class="intro-copy">Math Puzzle. Time Finder. Cashier. Beat the challenge.</p>
+      <button class="intro-start" type="button" id="introStartBtn">Start Game</button>
+    </div>
+  </div>
+</section>
+
+<button class="exit-game-btn" type="button" id="exitBtn" aria-label="Exit game" hidden>&times;</button>
+<button class="music-toggle-btn" type="button" id="musicToggleBtn" aria-label="Toggle music">🎵</button>
+
+<section class="confirm-overlay" id="exitConfirm" aria-label="Exit confirmation" hidden>
+  <div class="confirm-box">
+    <div class="confirm-title">Are you sure?</div>
+    <div class="confirm-actions">
+      <button class="action-btn hard" type="button" id="exitYesBtn">Yes</button>
+      <button class="ghost-btn" type="button" id="exitNoBtn">No</button>
+    </div>
+  </div>
+</section>
+
+<section class="game-select-page" id="gameSelectPage" aria-label="Select game" hidden>
+  <div class="game-select-inner">
+    <p class="summary-kicker">Choose game</p>
+    <h2 class="menu-title">Pick your challenge.</h2>
+    <div class="game-pick-actions">
+      <button class="action-btn easy game-pick-btn" type="button" id="mathPuzzleBtn">
+        <span class="game-pick-icon" aria-hidden="true">+</span>
+        <span>
+          <span class="game-pick-name">Math Puzzle</span>
+          <span class="game-pick-note">Answer fast and climb Easy, Normal, and Hard.</span>
+        </span>
+      </button>
+      <button class="action-btn normal game-pick-btn" type="button" id="timeFinderBtn">
+        <span class="game-pick-icon" aria-hidden="true">◷</span>
+        <span>
+          <span class="game-pick-name">Time Finder</span>
+          <span class="game-pick-note">Read the clock and type hours and minutes.</span>
+        </span>
+      </button>
+      <button class="action-btn hard game-pick-btn" type="button" id="cashierBtn">
+        <span class="game-pick-icon" aria-hidden="true">$</span>
+        <span>
+          <span class="game-pick-name">Cashier</span>
+          <span class="game-pick-note">Find the balance money to give back.</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<main class="app" aria-live="polite" hidden>
+  <aside class="status-panel">
+    <div class="brand">
+      <div class="brand-mark game-icon" aria-hidden="true">
+        <span class="calc-face"></span>
+        <span class="calc-bolt"></span>
+      </div>
+      <div>
+        <h1>Math Blast</h1>
+        <p class="subtle">Timed score challenge</p>
+      </div>
+    </div>
+
+    <section class="score-grid" aria-label="Score area">
+      <div class="score-card">
+        <div class="score-label">Total Score</div>
+        <div class="score-number" id="totalScore">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Game Score</div>
+        <div class="score-number" id="levelScore">0</div>
+      </div>
+    </section>
+
+    <section class="level-list" aria-label="Levels">
+      <div class="level-row" id="track-easy">
+        <span class="stripe"></span>
+        <span class="level-name">Easy</span>
+        <span class="level-points" id="points-easy">0</span>
+      </div>
+      <div class="level-row" id="track-normal">
+        <span class="stripe normal"></span>
+        <span class="level-name">Normal</span>
+        <span class="level-points" id="points-normal">0</span>
+      </div>
+      <div class="level-row" id="track-hard">
+        <span class="stripe hard"></span>
+        <span class="level-name">Hard</span>
+        <span class="level-points" id="points-hard">0</span>
+      </div>
+    </section>
+
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 260 160" width="100%" height="100%" role="img">
+        <rect x="18" y="18" width="224" height="124" rx="8" fill="#11131a" stroke="#353d52" stroke-width="4"/>
+        <path d="M38 111 L88 67 L128 94 L177 42 L222 84" fill="none" stroke="#4f7cff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="88" cy="67" r="10" fill="#2bc99c"/>
+        <circle cx="128" cy="94" r="10" fill="#f3b33d"/>
+        <circle cx="177" cy="42" r="10" fill="#f45d5d"/>
+        <text x="42" y="48" fill="#f7f4ea" font-size="24" font-weight="900">Easy</text>
+        <text x="92" y="132" fill="#f7f4ea" font-size="24" font-weight="900">Normal</text>
+        <text x="178" y="120" fill="#f7f4ea" font-size="24" font-weight="900">Hard</text>
+      </svg>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="screen visible" id="menuScreen">
+      <p class="summary-kicker">Choose level</p>
+      <h2 class="menu-title">Beat the clock.</h2>
+      <div class="menu-actions">
+        <button class="action-btn easy" type="button" data-start="easy">Easy</button>
+        <button class="action-btn normal" type="button" data-start="normal">Normal</button>
+        <button class="action-btn hard" type="button" data-start="hard">Hard</button>
+      </div>
+    </div>
+
+    <div class="screen" id="gameScreen">
+      <div class="topline">
+        <span class="pill" id="levelPill">Easy</span>
+        <span class="pill" id="questionPill">1 / 10</span>
+        <span class="pill" id="timePill">Timer</span>
+      </div>
+      <div class="timer-wrap" aria-hidden="true">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+      <div class="question-card">
+        <div class="question-text" id="questionText"></div>
+        <div class="choice-grid" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="next-row">
+          <button class="action-btn" type="button" id="nextBtn">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="timeFinderScreen">
+      <div class="topline">
+        <span class="pill" id="timeRoundPill">Time 1 / 10</span>
+        <span class="pill" id="timeScorePill">Score: 0</span>
+      </div>
+      <div class="question-card">
+        <div class="time-finder-wrap">
+          <div class="clock-face" aria-label="Analog clock">
+            <svg class="clock-svg" viewBox="0 0 240 240" role="img" aria-label="Clock face">
+              <ellipse class="clock-bell" cx="68" cy="27" rx="27" ry="17" transform="rotate(-24 68 27)"></ellipse>
+              <ellipse class="clock-bell" cx="172" cy="27" rx="27" ry="17" transform="rotate(24 172 27)"></ellipse>
+              <rect class="clock-foot" x="61" y="212" width="42" height="17" rx="8"></rect>
+              <rect class="clock-foot" x="137" y="212" width="42" height="17" rx="8"></rect>
+              <path class="clock-spark" d="M32 63 37 73 47 78 37 83 32 93 27 83 17 78 27 73z"></path>
+              <path class="clock-spark" d="M204 64 208 72 216 76 208 80 204 88 200 80 192 76 200 72z"></path>
+              <circle class="clock-outer" cx="120" cy="120" r="104"></circle>
+              <circle class="clock-inner" cx="120" cy="120" r="88"></circle>
+              <line class="clock-tick" x1="120" y1="24" x2="120" y2="38"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(30 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(60 120 120)"></line>
+              <line class="clock-tick" x1="120" y1="24" x2="120" y2="38" transform="rotate(90 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(120 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(150 120 120)"></line>
+              <line class="clock-tick" x1="120" y1="24" x2="120" y2="38" transform="rotate(180 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(210 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(240 120 120)"></line>
+              <line class="clock-tick" x1="120" y1="24" x2="120" y2="38" transform="rotate(270 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(300 120 120)"></line>
+              <line class="clock-tick small" x1="120" y1="24" x2="120" y2="36" transform="rotate(330 120 120)"></line>
+              <text class="clock-number" x="120" y="50">12</text>
+              <text class="clock-number" x="158" y="61">1</text>
+              <text class="clock-number" x="186" y="88">2</text>
+              <text class="clock-number" x="196" y="120">3</text>
+              <text class="clock-number" x="186" y="152">4</text>
+              <text class="clock-number" x="158" y="180">5</text>
+              <text class="clock-number" x="120" y="190">6</text>
+              <text class="clock-number" x="82" y="180">7</text>
+              <text class="clock-number" x="54" y="152">8</text>
+              <text class="clock-number" x="44" y="120">9</text>
+              <text class="clock-number" x="54" y="88">10</text>
+              <text class="clock-number" x="82" y="61">11</text>
+              <circle class="clock-eye" cx="91" cy="102" r="5"></circle>
+              <circle class="clock-eye" cx="149" cy="102" r="5"></circle>
+              <circle class="clock-cheek" cx="76" cy="134" r="11"></circle>
+              <circle class="clock-cheek" cx="164" cy="134" r="11"></circle>
+              <path class="clock-smile" d="M96 148 Q120 166 144 148"></path>
+              <line class="clock-hand hour" id="hourHand" x1="120" y1="120" x2="120" y2="76"></line>
+              <line class="clock-hand minute" id="minuteHand" x1="120" y1="120" x2="120" y2="48"></line>
+              <circle class="clock-center" cx="120" cy="120" r="9"></circle>
+            </svg>
+          </div>
+          <div class="time-form">
+            <p class="summary-kicker">Time Finder</p>
+            <h2 class="summary-title">What time is it?</h2>
+            <div class="time-inputs">
+              <div class="time-input-box">
+                <label for="hourAnswer">Hours</label>
+                <select id="hourAnswer">
+                  <option value="">Hour</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                </select>
+              </div>
+              <div class="time-input-box">
+                <label for="minuteAnswer">Minutes</label>
+                <select id="minuteAnswer">
+                  <option value="">Min</option>
+                  <option value="0">00</option>
+                  <option value="5">05</option>
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                  <option value="25">25</option>
+                  <option value="30">30</option>
+                  <option value="35">35</option>
+                  <option value="40">40</option>
+                  <option value="45">45</option>
+                  <option value="50">50</option>
+                  <option value="55">55</option>
+                </select>
+              </div>
+            </div>
+            <p class="feedback" id="timeFeedback"></p>
+            <button class="action-btn normal" type="button" id="checkTimeBtn">Check Time</button>
+            <button class="ghost-btn" type="button" id="nextTimeBtn" style="display:none">Next Time</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="cashierScreen">
+      <div class="topline">
+        <span class="pill" id="cashierRoundPill">Customer 1 / 10</span>
+        <span class="pill" id="cashierScorePill">Score: 0</span>
+      </div>
+      <div class="question-card">
+        <div class="cashier-wrap">
+          <div class="store-board">
+            <div class="customer-card">
+              <div class="customer-face" aria-hidden="true">:)</div>
+              <div>
+                <p id="cashierCustomer">Customer is buying these items.</p>
+                <p class="subtle" style="color:#3b3f4a">Give the balance money.</p>
+              </div>
+            </div>
+            <div class="store-items" id="cashierItems"></div>
+          </div>
+          <div class="cashier-board">
+            <div class="money-card">
+              <div class="money-line">
+                <span>Total price</span>
+                <span class="money-value" id="cashierTotal">0 Rs</span>
+              </div>
+              <div class="money-line">
+                <span>Money given</span>
+                <span class="money-value" id="cashierPaid">0 Rs</span>
+              </div>
+            </div>
+            <div class="cashier-answer">
+              <label>Balance money selected</label>
+              <div class="cashier-selected" id="cashierGiven">0 Rs</div>
+              <div class="note-grid" aria-label="Money notes">
+                <button class="money-note note-one" type="button" data-note="1" aria-label="Add 1 Rs">
+                  <span class="note-art">
+                    <span class="note-value">1</span>
+                    <span class="note-rs">Rs</span>
+                    <span class="note-seal"></span>
+                  </span>
+                </button>
+                <button class="money-note note-five" type="button" data-note="5" aria-label="Add 5 Rs">
+                  <span class="note-art">
+                    <span class="note-value">5</span>
+                    <span class="note-rs">Rs</span>
+                    <span class="note-seal"></span>
+                  </span>
+                </button>
+                <button class="money-note note-ten" type="button" data-note="10" aria-label="Add 10 Rs">
+                  <span class="note-art">
+                    <span class="note-value">10</span>
+                    <span class="note-rs">Rs</span>
+                    <span class="note-seal"></span>
+                  </span>
+                </button>
+                <button class="money-note note-fifty" type="button" data-note="50" aria-label="Add 50 Rs">
+                  <span class="note-art">
+                    <span class="note-value">50</span>
+                    <span class="note-rs">Rs</span>
+                    <span class="note-seal"></span>
+                  </span>
+                </button>
+                <button class="money-note note-hundred" type="button" data-note="100" aria-label="Add 100 Rs">
+                  <span class="note-art">
+                    <span class="note-value">100</span>
+                    <span class="note-rs">Rs</span>
+                    <span class="note-seal"></span>
+                  </span>
+                </button>
+              </div>
+              <button class="ghost-btn" type="button" id="clearCashierBtn">Clear Money</button>
+            </div>
+            <p class="feedback" id="cashierFeedback"></p>
+            <button class="action-btn normal" type="button" id="checkCashierBtn">Check Balance</button>
+            <button class="ghost-btn" type="button" id="nextCashierBtn" style="display:none">Next Customer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen" id="levelScreen">
+      <div class="summary-card">
+        <p class="summary-kicker" id="levelSummaryKicker">Level complete</p>
+        <h2 class="summary-title" id="levelSummaryTitle">Easy Complete</h2>
+        <div class="summary-stats">
+          <div class="stat">
+            <div class="score-label">Level Score</div>
+            <div class="stat-value" id="summaryLevelScore">0</div>
+          </div>
+          <div class="stat">
+            <div class="score-label">Correct</div>
+            <div class="stat-value" id="summaryCorrect">0</div>
+          </div>
+          <div class="stat">
+            <div class="score-label">Total</div>
+            <div class="stat-value" id="summaryTotal">0</div>
+          </div>
+        </div>
+        <div class="summary-actions" id="summaryActions"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="finalScreen">
+      <div class="summary-card">
+        <p class="summary-kicker">Challenge complete</p>
+        <h2 class="summary-title" id="finalTitle">Total Score: 0</h2>
+        <div class="summary-stats">
+          <div class="stat">
+            <div class="score-label">Answered</div>
+            <div class="stat-value" id="finalCorrect">0</div>
+          </div>
+          <div class="stat">
+            <div class="score-label">Questions</div>
+            <div class="stat-value" id="finalQuestions">0</div>
+          </div>
+          <div class="stat">
+            <div class="score-label">Accuracy</div>
+            <div class="stat-value" id="finalAccuracy">0%</div>
+          </div>
+        </div>
+        <div class="final-breakdown" id="finalBreakdown"></div>
+        <div class="summary-actions">
+          <button class="action-btn easy" type="button" id="playAgainBtn">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const POINTS_PER_ANSWER = 10;
+
+  const levels = {
+    easy: {
+      label: "Easy",
+      seconds: 10,
+      color: "#2bc99c",
+      questions: [
+        { q: "3 + 2", answer: 5, options: [4, 5, 6, 7] },
+        { q: "10 - 4", answer: 6, options: [5, 6, 7, 8] },
+        { q: "5 x 3", answer: 15, options: [12, 14, 15, 18] },
+        { q: "18 / 3", answer: 6, options: [3, 5, 6, 9] },
+        { q: "25 + 15", answer: 40, options: [35, 38, 40, 45] },
+        { q: "50 - 17", answer: 33, options: [31, 32, 33, 37] },
+        { q: "7 x 4", answer: 28, options: [24, 27, 28, 32] },
+        { q: "36 / 6", answer: 6, options: [5, 6, 7, 8] },
+        { q: "100 + 25", answer: 125, options: [115, 120, 125, 130] },
+        { q: "200 - 45", answer: 155, options: [145, 150, 155, 160] }
+      ]
+    },
+    normal: {
+      label: "Normal",
+      seconds: 10,
+      color: "#f3b33d",
+      questions: [
+        { q: "47 + 36", answer: 83, options: [80, 81, 83, 85] },
+        { q: "91 - 27", answer: 64, options: [62, 63, 64, 66] },
+        { q: "12 x 11", answer: 132, options: [121, 128, 132, 144] },
+        { q: "84 / 7", answer: 12, options: [10, 11, 12, 14] },
+        { q: "128 + 64", answer: 192, options: [185, 190, 192, 196] },
+        { q: "300 - 128", answer: 172, options: [168, 170, 172, 175] },
+        { q: "9 x 8", answer: 72, options: [63, 68, 72, 81] },
+        { q: "144 / 12", answer: 12, options: [10, 11, 12, 13] },
+        { q: "256 x 3", answer: 768, options: [748, 756, 768, 780] },
+        { q: "6 x 7", answer: 42, options: [36, 40, 42, 48] }
+      ]
+    },
+    hard: {
+      label: "Hard",
+      seconds: 10,
+      color: "#f45d5d",
+      questions: [
+        { q: "24 x 15", answer: 360, options: [340, 350, 360, 380] },
+        { q: "37 x 12", answer: 444, options: [420, 432, 444, 456] },
+        { q: "576 / 24", answer: 24, options: [20, 22, 24, 26] },
+        { q: "432 / 16", answer: 27, options: [24, 25, 27, 29] },
+        { q: "347 + 256", answer: 603, options: [593, 598, 603, 610] },
+        { q: "812 - 375", answer: 437, options: [427, 433, 437, 445] },
+        { q: "125 x 8", answer: 1000, options: [960, 980, 1000, 1020] },
+        { q: "225 x 4", answer: 900, options: [880, 890, 900, 920] },
+        { q: "15 x 15", answer: 225, options: [200, 215, 225, 235] },
+        { q: "25% of 480", answer: 120, options: [100, 110, 120, 130] }
+      ]
+    }
+  };
+
+  const itemPictures = {
+    apple: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 18c5-7 12-8 17-5-3 6-8 9-15 8z" fill="#52b86b"/><path d="M29 19c-2-5 0-9 4-12" fill="none" stroke="#5b351f" stroke-width="4" stroke-linecap="round"/><path d="M18 24c5-7 13-5 14-2 2-4 11-5 16 1 7 9 0 28-9 32-5 2-9-1-11-1s-6 3-11 1c-9-4-15-22-9-31z" fill="#ff5b66" stroke="#11131a" stroke-width="2"/><circle cx="23" cy="31" r="4" fill="#ff9aa2"/></svg>',
+    bread: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M12 30c0-13 9-20 20-20s20 7 20 20v20a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="#d98f32" stroke="#11131a" stroke-width="2"/><path d="M18 31c0-8 6-13 14-13s14 5 14 13" fill="#f6c16c"/><circle cx="24" cy="41" r="2" fill="#8a5326"/><circle cx="34" cy="36" r="2" fill="#8a5326"/><circle cx="42" cy="45" r="2" fill="#8a5326"/></svg>',
+    milk: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M22 9h21l6 10v41H17V19z" fill="#f8fbff" stroke="#11131a" stroke-width="2"/><path d="M17 19h32l-7-10H22z" fill="#d9ecff" stroke="#11131a" stroke-width="2"/><rect x="22" y="28" width="22" height="18" rx="3" fill="#69b7ff"/><path d="M26 37c4-6 12-6 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+    juice: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M39 5l8 4-16 31" fill="none" stroke="#ef4e5c" stroke-width="4" stroke-linecap="round"/><path d="M17 23h34l-5 36H22z" fill="#ffb545" stroke="#11131a" stroke-width="2"/><path d="M21 31h26l-3 21H24z" fill="#ff7d2e"/><circle cx="32" cy="41" r="8" fill="#ffd55a"/><path d="M27 41h10" stroke="#fff6b7" stroke-width="3" stroke-linecap="round"/></svg>',
+    cake: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M31 8h4v15h-4z" fill="#52b86b"/><path d="M33 5c5 5 1 9-3 8 0-3 0-6 3-8z" fill="#ffcf45"/><rect x="12" y="25" width="40" height="30" rx="5" fill="#ff86b2" stroke="#11131a" stroke-width="2"/><path d="M12 34c7 5 9-4 15 0s8 4 13 0 8 3 12 0" fill="none" stroke="#fff5bf" stroke-width="5" stroke-linecap="round"/><path d="M18 48h28" stroke="#be4c78" stroke-width="3" stroke-linecap="round"/></svg>',
+    book: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M11 13h21c4 0 6 2 6 6v38c0-4-3-6-7-6H11z" fill="#5a8dff" stroke="#11131a" stroke-width="2"/><path d="M38 19c0-4 2-6 6-6h9v38h-9c-4 0-6 2-6 6z" fill="#76d4a8" stroke="#11131a" stroke-width="2"/><path d="M18 24h16M18 32h16M44 24h7M44 32h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+    ball: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="24" fill="#ffcf45" stroke="#11131a" stroke-width="2"/><path d="M13 31c10 4 26 4 38 0M32 8c-4 10-4 37 0 48M18 17c12 8 22 20 28 37" fill="none" stroke="#ff6b78" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="23" r="5" fill="#fff3a5"/></svg>',
+    pencil: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="rotate(-24 32 32)"><rect x="12" y="26" width="34" height="12" rx="3" fill="#ffcf45" stroke="#11131a" stroke-width="2"/><path d="M46 26l10 6-10 6z" fill="#f1d5a5" stroke="#11131a" stroke-width="2"/><path d="M54 31l4 1-4 1z" fill="#11131a"/><rect x="8" y="26" width="7" height="12" rx="2" fill="#ff7aa8" stroke="#11131a" stroke-width="2"/><path d="M22 26v12" stroke="#d99b1f" stroke-width="3"/></g></svg>'
+  };
+
+  const cashierStoreItems = [
+    { name: "Apple", price: 2, picture: "apple" },
+    { name: "Bread", price: 3, picture: "bread" },
+    { name: "Milk", price: 4, picture: "milk" },
+    { name: "Juice", price: 5, picture: "juice" },
+    { name: "Cake", price: 7, picture: "cake" },
+    { name: "Book", price: 8, picture: "book" },
+    { name: "Ball", price: 9, picture: "ball" },
+    { name: "Pencil", price: 6, picture: "pencil" }
+  ];
+
+  const screens = {
+    menu: document.getElementById("menuScreen"),
+    game: document.getElementById("gameScreen"),
+    timeFinder: document.getElementById("timeFinderScreen"),
+    cashier: document.getElementById("cashierScreen"),
+    level: document.getElementById("levelScreen"),
+    final: document.getElementById("finalScreen")
+  };
+
+  const state = {
+    currentLevel: null,
+    questionIndex: 0,
+    levelScore: 0,
+    levelCorrect: 0,
+    totalScore: 0,
+    totalCorrect: 0,
+    totalQuestions: 0,
+    completed: { easy: false, normal: false, hard: false },
+    scores: { easy: 0, normal: 0, hard: 0 },
+    correct: { easy: 0, normal: 0, hard: 0 },
+    questionOrder: [],
+    answered: false,
+    timerId: null,
+    startedAt: 0,
+    timerDuration: 0,
+    timerRemaining: 0,
+    timerOnEnd: null,
+    exitPausedTimer: false,
+    timeFinder: {
+      round: 0,
+      score: 0,
+      correct: 0,
+      rounds: 10,
+      hour: 12,
+      minute: 0,
+      answered: false
+    },
+    cashier: {
+      round: 0,
+      score: 0,
+      correct: 0,
+      rounds: 10,
+      total: 0,
+      paid: 0,
+      balance: 0,
+      given: 0,
+      answered: false,
+      items: []
+    }
+  };
+
+  const els = {
+    app: document.querySelector(".app"),
+    gameSelectPage: document.getElementById("gameSelectPage"),
+    exitBtn: document.getElementById("exitBtn"),
+    exitConfirm: document.getElementById("exitConfirm"),
+    exitYesBtn: document.getElementById("exitYesBtn"),
+    exitNoBtn: document.getElementById("exitNoBtn"),
+    mathPuzzleBtn: document.getElementById("mathPuzzleBtn"),
+    timeFinderBtn: document.getElementById("timeFinderBtn"),
+    cashierBtn: document.getElementById("cashierBtn"),
+    totalScore: document.getElementById("totalScore"),
+    levelScore: document.getElementById("levelScore"),
+    levelPill: document.getElementById("levelPill"),
+    questionPill: document.getElementById("questionPill"),
+    timePill: document.getElementById("timePill"),
+    timerBar: document.getElementById("timerBar"),
+    questionText: document.getElementById("questionText"),
+    answers: document.getElementById("answers"),
+    feedback: document.getElementById("feedback"),
+    nextBtn: document.getElementById("nextBtn"),
+    summaryLevelScore: document.getElementById("summaryLevelScore"),
+    summaryCorrect: document.getElementById("summaryCorrect"),
+    summaryTotal: document.getElementById("summaryTotal"),
+    summaryTitle: document.getElementById("levelSummaryTitle"),
+    summaryActions: document.getElementById("summaryActions"),
+    finalTitle: document.getElementById("finalTitle"),
+    finalCorrect: document.getElementById("finalCorrect"),
+    finalQuestions: document.getElementById("finalQuestions"),
+    finalAccuracy: document.getElementById("finalAccuracy"),
+    finalBreakdown: document.getElementById("finalBreakdown"),
+    timeRoundPill: document.getElementById("timeRoundPill"),
+    timeScorePill: document.getElementById("timeScorePill"),
+    hourHand: document.getElementById("hourHand"),
+    minuteHand: document.getElementById("minuteHand"),
+    hourAnswer: document.getElementById("hourAnswer"),
+    minuteAnswer: document.getElementById("minuteAnswer"),
+    timeFeedback: document.getElementById("timeFeedback"),
+    checkTimeBtn: document.getElementById("checkTimeBtn"),
+    nextTimeBtn: document.getElementById("nextTimeBtn"),
+    cashierRoundPill: document.getElementById("cashierRoundPill"),
+    cashierScorePill: document.getElementById("cashierScorePill"),
+    cashierCustomer: document.getElementById("cashierCustomer"),
+    cashierItems: document.getElementById("cashierItems"),
+    cashierTotal: document.getElementById("cashierTotal"),
+    cashierPaid: document.getElementById("cashierPaid"),
+    cashierGiven: document.getElementById("cashierGiven"),
+    cashierNotes: Array.from(document.querySelectorAll("[data-note]")),
+    clearCashierBtn: document.getElementById("clearCashierBtn"),
+    cashierFeedback: document.getElementById("cashierFeedback"),
+    checkCashierBtn: document.getElementById("checkCashierBtn"),
+    nextCashierBtn: document.getElementById("nextCashierBtn")
+  };
+
+  document.querySelectorAll("[data-start]").forEach((button) => {
+    button.addEventListener("click", () => startLevel(button.dataset.start, true));
+  });
+
+  els.mathPuzzleBtn.addEventListener("click", () => {
+    resetGameScores();
+    updateScoreboard();
+    openGameArea();
+    showScreen("menu");
+  });
+
+  els.timeFinderBtn.addEventListener("click", startTimeFinder);
+  els.cashierBtn.addEventListener("click", startCashier);
+
+  document.getElementById("introStartBtn").addEventListener("click", () => {
+    const intro = document.getElementById("introScreen");
+    intro.classList.add("exit");
+    showGameSelectPage();
+    window.setTimeout(() => {
+      intro.hidden = true;
+    }, 460);
+  });
+
+  els.exitBtn.addEventListener("click", handleExitButton);
+  els.exitNoBtn.addEventListener("click", closeExitConfirm);
+  els.exitYesBtn.addEventListener("click", closeGameTab);
+
+  els.nextBtn.addEventListener("click", () => {
+    state.questionIndex += 1;
+    if (state.questionIndex >= state.questionOrder.length) {
+      finishLevel();
+      return;
+    }
+    showQuestion();
+  });
+
+  document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+  els.checkTimeBtn.addEventListener("click", checkTimeAnswer);
+  els.nextTimeBtn.addEventListener("click", nextTimeRound);
+  els.hourAnswer.addEventListener("keydown", submitTimeOnEnter);
+  els.minuteAnswer.addEventListener("keydown", submitTimeOnEnter);
+  els.checkCashierBtn.addEventListener("click", checkCashierAnswer);
+  els.nextCashierBtn.addEventListener("click", nextCashierRound);
+  els.clearCashierBtn.addEventListener("click", clearCashierMoney);
+  els.cashierNotes.forEach((button) => {
+    button.addEventListener("click", () => addCashierNote(Number(button.dataset.note)));
+  });
+
+  function showScreen(name) {
+    const target = screens[name];
+    Object.values(screens).forEach((screen) => screen.classList.remove("visible"));
+    void target.offsetWidth;
+    target.classList.add("visible");
+  }
+
+  function showGameSelectPage() {
+    clearTimer();
+    els.app.hidden = true;
+    els.gameSelectPage.hidden = false;
+    els.exitBtn.hidden = false;
+  }
+
+  function openGameArea() {
+    els.gameSelectPage.hidden = true;
+    els.app.hidden = false;
+    els.exitBtn.hidden = false;
+  }
+
+  function handleExitButton() {
+    if (!els.gameSelectPage.hidden) {
+      openExitConfirm();
+      return;
+    }
+    returnToGameSelect();
+  }
+
+  function returnToGameSelect() {
+    clearTimer();
+    state.timerOnEnd = null;
+    resetGameScores();
+    updateScoreboard();
+    els.exitConfirm.classList.remove("visible");
+    els.exitConfirm.hidden = true;
+    showGameSelectPage();
+  }
+
+  function resetGame() {
+    clearTimer();
+    resetGameScores();
+    updateScoreboard();
+    showGameSelectPage();
+  }
+
+  function resetGameScores() {
+    state.currentLevel = null;
+    state.questionIndex = 0;
+    state.levelScore = 0;
+    state.levelCorrect = 0;
+    state.totalScore = 0;
+    state.totalCorrect = 0;
+    state.totalQuestions = 0;
+    state.completed = { easy: false, normal: false, hard: false };
+    state.scores = { easy: 0, normal: 0, hard: 0 };
+    state.correct = { easy: 0, normal: 0, hard: 0 };
+    state.questionOrder = [];
+    state.timeFinder = {
+      round: 0,
+      score: 0,
+      correct: 0,
+      rounds: 10,
+      hour: 12,
+      minute: 0,
+      answered: false
+    };
+    state.cashier = {
+      round: 0,
+      score: 0,
+      correct: 0,
+      rounds: 10,
+      total: 0,
+      paid: 0,
+      balance: 0,
+      given: 0,
+      answered: false,
+      items: []
+    };
+  }
+
+  function startLevel(levelKey, resetTotals) {
+    if (resetTotals) {
+      state.totalScore = 0;
+      state.totalCorrect = 0;
+      state.totalQuestions = 0;
+      state.completed = { easy: false, normal: false, hard: false };
+      state.scores = { easy: 0, normal: 0, hard: 0 };
+      state.correct = { easy: 0, normal: 0, hard: 0 };
+    }
+
+    const level = levels[levelKey];
+    state.currentLevel = levelKey;
+    state.questionIndex = 0;
+    state.levelScore = 0;
+    state.levelCorrect = 0;
+    state.questionOrder = shuffle(level.questions);
+
+    els.levelPill.textContent = level.label;
+    els.timerBar.style.background = level.color;
+    updateScoreboard();
+    showScreen("game");
+    updateScoreboard();
+    showQuestion();
+  }
+
+  function startTimeFinder() {
+    resetGameScores();
+    state.timeFinder.round = 1;
+    openGameArea();
+    showScreen("timeFinder");
+    showTimeRound();
+  }
+
+  function showTimeRound() {
+    const game = state.timeFinder;
+    game.answered = false;
+    game.hour = Math.floor(Math.random() * 12) + 1;
+    game.minute = Math.floor(Math.random() * 12) * 5;
+
+    els.timeRoundPill.textContent = "Time " + game.round + " / " + game.rounds;
+    els.timeScorePill.textContent = "Score: " + game.score;
+    els.hourAnswer.value = "";
+    els.minuteAnswer.value = "";
+    els.timeFeedback.textContent = "";
+    els.timeFeedback.className = "feedback";
+    els.checkTimeBtn.style.display = "block";
+    els.nextTimeBtn.style.display = "none";
+    els.nextTimeBtn.textContent = game.round >= game.rounds ? "See Score" : "Next Time";
+    setClockHands(game.hour, game.minute);
+    updateScoreboard();
+    window.setTimeout(() => els.hourAnswer.focus(), 80);
+  }
+
+  function setClockHands(hour, minute) {
+    const hourAngle = ((hour % 12) * 30) + (minute * 0.5);
+    const minuteAngle = minute * 6;
+    els.hourHand.setAttribute("transform", "rotate(" + hourAngle + " 120 120)");
+    els.minuteHand.setAttribute("transform", "rotate(" + minuteAngle + " 120 120)");
+  }
+
+  function checkTimeAnswer() {
+    const game = state.timeFinder;
+    if (game.answered) return;
+
+    const hourValue = els.hourAnswer.value;
+    const minuteValue = els.minuteAnswer.value;
+    const hour = Number(hourValue);
+    const minute = Number(minuteValue);
+
+    if (hourValue === "" || minuteValue === "" || !Number.isInteger(hour) || !Number.isInteger(minute) || hour < 1 || hour > 12 || minute < 0 || minute > 59) {
+      els.timeFeedback.textContent = "Select the hour and minutes.";
+      els.timeFeedback.className = "feedback feedback-wrong";
+      return;
+    }
+
+    game.answered = true;
+    els.checkTimeBtn.style.display = "none";
+    els.nextTimeBtn.style.display = "block";
+
+    if (hour === game.hour && minute === game.minute) {
+      game.score += POINTS_PER_ANSWER;
+      game.correct += 1;
+      state.totalScore = game.score;
+      state.levelScore = game.score;
+      els.timeFeedback.textContent = "Correct. +" + POINTS_PER_ANSWER;
+      els.timeFeedback.className = "feedback feedback-correct";
+    } else {
+      els.timeFeedback.textContent = "Correct time: " + formatTime(game.hour, game.minute);
+      els.timeFeedback.className = "feedback feedback-wrong";
+    }
+
+    els.timeScorePill.textContent = "Score: " + game.score;
+    updateScoreboard();
+  }
+
+  function nextTimeRound() {
+    if (state.timeFinder.round >= state.timeFinder.rounds) {
+      showTimeFinderFinal();
+      return;
+    }
+
+    state.timeFinder.round += 1;
+    showTimeRound();
+  }
+
+  function submitTimeOnEnter(event) {
+    if (event.key !== "Enter") return;
+    if (state.timeFinder.answered) {
+      nextTimeRound();
+      return;
+    }
+    checkTimeAnswer();
+  }
+
+  function showTimeFinderFinal() {
+    const game = state.timeFinder;
+    const accuracy = Math.round((game.correct / game.rounds) * 100);
+
+    els.finalTitle.textContent = "Time Finder Score: " + game.score;
+    els.finalCorrect.textContent = game.correct;
+    els.finalQuestions.textContent = game.rounds;
+    els.finalAccuracy.textContent = accuracy + "%";
+    els.finalBreakdown.innerHTML = "";
+
+    const row = document.createElement("div");
+    row.className = "breakdown-row";
+    row.innerHTML = "<span>Time Finder</span><span>" + game.score + " points, " + game.correct + "/" + game.rounds + "</span>";
+    els.finalBreakdown.appendChild(row);
+
+    showScreen("final");
+  }
+
+  function formatTime(hour, minute) {
+    return hour + ":" + String(minute).padStart(2, "0");
+  }
+
+  function startCashier() {
+    resetGameScores();
+    state.cashier.round = 1;
+    openGameArea();
+    showScreen("cashier");
+    showCashierRound();
+  }
+
+  function showCashierRound() {
+    const game = state.cashier;
+    const itemCount = 2 + Math.floor(Math.random() * 2);
+    const items = shuffle(cashierStoreItems).slice(0, itemCount);
+    const total = items.reduce((sum, item) => sum + item.price, 0);
+    const paidOptions = [5, 10, 20, 50, 100].filter((amount) => amount > total);
+    const paid = paidOptions.length ? paidOptions[Math.floor(Math.random() * paidOptions.length)] : total + 10;
+
+    game.items = items;
+    game.total = total;
+    game.paid = paid;
+    game.balance = paid - total;
+    game.given = 0;
+    game.answered = false;
+
+    els.cashierRoundPill.textContent = "Customer " + game.round + " / " + game.rounds;
+    els.cashierScorePill.textContent = "Score: " + game.score;
+    els.cashierCustomer.textContent = "Customer buys " + items.length + " items.";
+    els.cashierTotal.textContent = formatMoney(total);
+    els.cashierPaid.textContent = formatMoney(paid);
+    updateCashierGiven();
+    els.cashierFeedback.textContent = "";
+    els.cashierFeedback.className = "feedback";
+    els.checkCashierBtn.style.display = "block";
+    els.nextCashierBtn.style.display = "none";
+    els.nextCashierBtn.textContent = game.round >= game.rounds ? "See Score" : "Next Customer";
+    setCashierNotesDisabled(false);
+
+    els.cashierItems.innerHTML = "";
+    items.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "store-item";
+      const picture = document.createElement("span");
+      picture.className = "item-picture";
+      picture.setAttribute("aria-hidden", "true");
+      picture.innerHTML = itemPictures[item.picture] || itemPictures.apple;
+
+      const name = document.createElement("span");
+      name.className = "item-name";
+      name.textContent = item.name;
+
+      const price = document.createElement("span");
+      price.className = "price-tag";
+      price.textContent = formatMoney(item.price);
+
+      card.append(picture, name, price);
+      els.cashierItems.appendChild(card);
+    });
+
+    updateScoreboard();
+    window.setTimeout(() => els.cashierNotes[0].focus(), 80);
+  }
+
+  function addCashierNote(amount) {
+    const game = state.cashier;
+    if (game.answered) return;
+    game.given += amount;
+    updateCashierGiven();
+    els.cashierFeedback.textContent = "";
+    els.cashierFeedback.className = "feedback";
+  }
+
+  function clearCashierMoney() {
+    const game = state.cashier;
+    if (game.answered) return;
+    game.given = 0;
+    updateCashierGiven();
+    els.cashierFeedback.textContent = "";
+    els.cashierFeedback.className = "feedback";
+  }
+
+  function updateCashierGiven() {
+    els.cashierGiven.textContent = formatMoney(state.cashier.given);
+  }
+
+  function setCashierNotesDisabled(disabled) {
+    els.cashierNotes.forEach((button) => {
+      button.disabled = disabled;
+    });
+    els.clearCashierBtn.disabled = disabled;
+  }
+
+  function checkCashierAnswer() {
+    const game = state.cashier;
+    if (game.answered) return;
+
+    const answer = game.given;
+
+    if (answer <= 0) {
+      els.cashierFeedback.textContent = "Click the money notes to give balance.";
+      els.cashierFeedback.className = "feedback feedback-wrong";
+      return;
+    }
+
+    game.answered = true;
+    els.checkCashierBtn.style.display = "none";
+    els.nextCashierBtn.style.display = "block";
+    setCashierNotesDisabled(true);
+
+    if (answer === game.balance) {
+      game.score += POINTS_PER_ANSWER;
+      game.correct += 1;
+      state.totalScore = game.score;
+      state.levelScore = game.score;
+      els.cashierFeedback.textContent = "Correct. Give back " + formatMoney(game.balance) + ". +" + POINTS_PER_ANSWER;
+      els.cashierFeedback.className = "feedback feedback-correct";
+    } else {
+      els.cashierFeedback.textContent = "Balance is " + formatMoney(game.balance) + ".";
+      els.cashierFeedback.className = "feedback feedback-wrong";
+    }
+
+    els.cashierScorePill.textContent = "Score: " + game.score;
+    updateScoreboard();
+  }
+
+  function nextCashierRound() {
+    if (state.cashier.round >= state.cashier.rounds) {
+      showCashierFinal();
+      return;
+    }
+
+    state.cashier.round += 1;
+    showCashierRound();
+  }
+
+  function submitCashierOnEnter(event) {
+    if (event.key !== "Enter") return;
+    if (state.cashier.answered) {
+      nextCashierRound();
+      return;
+    }
+    checkCashierAnswer();
+  }
+
+  function showCashierFinal() {
+    const game = state.cashier;
+    const accuracy = Math.round((game.correct / game.rounds) * 100);
+
+    els.finalTitle.textContent = "Cashier Score: " + game.score;
+    els.finalCorrect.textContent = game.correct;
+    els.finalQuestions.textContent = game.rounds;
+    els.finalAccuracy.textContent = accuracy + "%";
+    els.finalBreakdown.innerHTML = "";
+
+    const row = document.createElement("div");
+    row.className = "breakdown-row";
+    row.innerHTML = "<span>Cashier</span><span>" + game.score + " points, " + game.correct + "/" + game.rounds + "</span>";
+    els.finalBreakdown.appendChild(row);
+
+    showScreen("final");
+  }
+
+  function formatMoney(amount) {
+    return amount + " Rs";
+  }
+
+  function showQuestion() {
+    clearTimer();
+    state.answered = false;
+    const level = levels[state.currentLevel];
+    const question = state.questionOrder[state.questionIndex];
+    els.questionPill.textContent = (state.questionIndex + 1) + " / " + state.questionOrder.length;
+    els.questionText.textContent = question.q;
+    els.feedback.textContent = "";
+    els.nextBtn.style.display = "none";
+    els.answers.innerHTML = "";
+
+    shuffle(question.options).forEach((option, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "answer-btn";
+      button.innerHTML = '<span class="answer-label">' + String.fromCharCode(65 + index) + '</span><span class="answer-value">' + option + '</span>';
+      button.addEventListener("click", () => handleAnswer(button, option, question.answer));
+      els.answers.appendChild(button);
+    });
+
+    startTimer(level.seconds, () => handleTimeout(question.answer));
+  }
+
+  function startTimer(seconds, onEnd) {
+    state.timerDuration = seconds * 1000;
+    state.timerRemaining = state.timerDuration;
+    state.timerOnEnd = onEnd;
+    state.startedAt = performance.now();
+    els.timePill.textContent = "Timer";
+    renderTimer(state.timerRemaining);
+
+    state.timerId = window.setInterval(updateTimer, 80);
+  }
+
+  function clearTimer() {
+    if (state.timerId) {
+      window.clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function updateTimer() {
+    const elapsed = performance.now() - state.startedAt;
+    const left = Math.max(0, state.timerRemaining - elapsed);
+    renderTimer(left);
+
+    if (left <= 0) {
+      clearTimer();
+      state.timerRemaining = 0;
+      const onEnd = state.timerOnEnd;
+      state.timerOnEnd = null;
+      if (onEnd) onEnd();
+    }
+  }
+
+  function renderTimer(left) {
+    const pct = state.timerDuration ? Math.max(0, left / state.timerDuration) * 100 : 0;
+    els.timerBar.style.width = pct + "%";
+    els.timePill.textContent = "Timer";
+  }
+
+  function pauseTimerForExit() {
+    if (!state.timerId) return false;
+    const elapsed = performance.now() - state.startedAt;
+    state.timerRemaining = Math.max(0, state.timerRemaining - elapsed);
+    clearTimer();
+    renderTimer(state.timerRemaining);
+    return true;
+  }
+
+  function resumeTimerAfterExit() {
+    if (!state.exitPausedTimer || state.answered || state.timerRemaining <= 0 || !state.timerOnEnd) {
+      state.exitPausedTimer = false;
+      return;
+    }
+    state.startedAt = performance.now();
+    state.timerId = window.setInterval(updateTimer, 80);
+    state.exitPausedTimer = false;
+  }
+
+  function openExitConfirm() {
+    state.exitPausedTimer = pauseTimerForExit();
+    els.exitConfirm.hidden = false;
+    els.exitConfirm.classList.add("visible");
+    els.exitNoBtn.focus();
+  }
+
+  function closeExitConfirm() {
+    els.exitConfirm.classList.remove("visible");
+    els.exitConfirm.hidden = true;
+    resumeTimerAfterExit();
+    els.exitBtn.focus();
+  }
+
+  function closeGameTab() {
+    clearTimer();
+    if (window.AndroidGame && typeof window.AndroidGame.closeApp === "function") {
+      window.AndroidGame.closeApp();
+      return;
+    }
+
+    try {
+      window.open("", "_self");
+      window.close();
+    } catch (error) {
+      window.close();
+    }
+
+    window.setTimeout(() => {
+      if (!window.closed) {
+        document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;background:#11131a;color:#f7f4ea;font-family:Segoe UI,Arial,sans-serif;text-align:center;padding:24px"><section><h1 style="font-size:2.5rem;margin:0 0 12px">Game closed</h1><p style="margin:0;color:#b9c0cf;font-weight:800">You can close this tab now.</p></section></main>';
+      }
+    }, 250);
+  }
+
+  function handleAnswer(button, value, answer) {
+    if (state.answered) return;
+    state.answered = true;
+    clearTimer();
+    state.timerOnEnd = null;
+    disableAnswers();
+
+    if (value === answer) {
+      button.classList.add("correct");
+      state.levelScore += POINTS_PER_ANSWER;
+      state.levelCorrect += 1;
+      state.totalScore += POINTS_PER_ANSWER;
+      state.totalCorrect += 1;
+      els.feedback.textContent = "Correct. +" + POINTS_PER_ANSWER;
+    } else {
+      button.classList.add("wrong");
+      markCorrectAnswer(answer);
+      els.feedback.textContent = "Wrong. Correct answer: " + answer;
+    }
+
+    updateScoreboard();
+    els.nextBtn.style.display = "inline-block";
+  }
+
+  function handleTimeout(answer) {
+    if (state.answered) return;
+    state.answered = true;
+    clearTimer();
+    state.timerOnEnd = null;
+    disableAnswers();
+    markCorrectAnswer(answer);
+    els.feedback.textContent = "Time up. No score. Correct answer: " + answer;
+    els.timePill.textContent = "Timer";
+    els.timerBar.style.width = "0%";
+    els.nextBtn.style.display = "inline-block";
+  }
+
+  function disableAnswers() {
+    document.querySelectorAll(".answer-btn").forEach((button) => {
+      button.disabled = true;
+    });
+  }
+
+  function markCorrectAnswer(answer) {
+    document.querySelectorAll(".answer-btn").forEach((button) => {
+      const value = Number(button.querySelector(".answer-value").textContent);
+      if (value === answer) button.classList.add("correct");
+    });
+  }
+
+  function finishLevel() {
+    clearTimer();
+    const key = state.currentLevel;
+    const level = levels[key];
+    state.completed[key] = true;
+    state.scores[key] = state.levelScore;
+    state.correct[key] = state.levelCorrect;
+    state.totalQuestions += state.questionOrder.length;
+    updateScoreboard();
+
+    els.summaryTitle.textContent = level.label + " Complete";
+    els.summaryLevelScore.textContent = state.levelScore;
+    els.summaryCorrect.textContent = state.levelCorrect;
+    els.summaryTotal.textContent = state.totalScore;
+    els.summaryActions.innerHTML = "";
+
+    if (key === "easy") {
+      addSummaryButton("Quit", "ghost", showFinalScore);
+      addSummaryButton("Normal", "normal", () => startLevel("normal", false));
+      addSummaryButton("Hard", "hard", () => startLevel("hard", false));
+      showScreen("level");
+      return;
+    }
+
+    if (key === "normal" && !state.completed.hard) {
+      addSummaryButton("Quit", "ghost", showFinalScore);
+      addSummaryButton("Hard", "hard", () => startLevel("hard", false));
+      showScreen("level");
+      return;
+    }
+
+    showFinalScore();
+  }
+
+  function addSummaryButton(text, style, action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.className = style === "ghost" ? "ghost-btn" : "action-btn " + style;
+    button.addEventListener("click", action);
+    els.summaryActions.appendChild(button);
+  }
+
+  function showFinalScore() {
+    clearTimer();
+    const playedKeys = Object.keys(levels).filter((key) => state.completed[key]);
+    const totalPossibleQuestions = playedKeys.reduce((sum, key) => sum + levels[key].questions.length, 0);
+    const accuracy = totalPossibleQuestions
+      ? Math.round((state.totalCorrect / totalPossibleQuestions) * 100)
+      : 0;
+
+    els.finalTitle.textContent = "Total Score: " + state.totalScore;
+    els.finalCorrect.textContent = state.totalCorrect;
+    els.finalQuestions.textContent = totalPossibleQuestions;
+    els.finalAccuracy.textContent = accuracy + "%";
+    els.finalBreakdown.innerHTML = "";
+
+    playedKeys.forEach((key) => {
+      const row = document.createElement("div");
+      row.className = "breakdown-row";
+      row.innerHTML = "<span>" + levels[key].label + "</span><span>" + state.scores[key] + " points, " + state.correct[key] + "/" + levels[key].questions.length + "</span>";
+      els.finalBreakdown.appendChild(row);
+    });
+
+    if (!playedKeys.length) {
+      const row = document.createElement("div");
+      row.className = "breakdown-row";
+      row.innerHTML = "<span>No level completed</span><span>0 points</span>";
+      els.finalBreakdown.appendChild(row);
+    }
+
+    updateScoreboard();
+    showScreen("final");
+  }
+
+  function updateScoreboard() {
+    els.totalScore.textContent = state.totalScore;
+    els.levelScore.textContent = state.levelScore;
+
+    Object.keys(levels).forEach((key) => {
+      const visibleScore = state.currentLevel === key && !state.completed[key]
+        ? state.levelScore
+        : state.scores[key];
+      document.getElementById("points-" + key).textContent = visibleScore;
+      const row = document.getElementById("track-" + key);
+      row.classList.toggle("active", state.currentLevel === key && screens.game.classList.contains("visible"));
+      row.classList.toggle("complete", state.completed[key]);
+    });
+  }
+
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const temp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = temp;
+    }
+    return copy;
+  }
+
+  // ── Background Music (Web Audio API) ──────────────────────────────────
+  const music = (() => {
+    let ctx = null, gainNode = null, playing = false, muted = false;
+    let oscillators = [], lfoNodes = [], timeouts = [];
+
+    function getCtx() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        gainNode = ctx.createGain();
+        gainNode.gain.setValueAtTime(0.18, ctx.currentTime);
+        gainNode.connect(ctx.destination);
+      }
+      return ctx;
+    }
+
+    // Simple upbeat chiptune melody pattern
+    const BPM = 136;
+    const BEAT = 60 / BPM;
+    // Notes in Hz – C major pentatonic feel
+    const melody = [
+      523.25, 659.26, 783.99, 659.26,  // C5 E5 G5 E5
+      880.00, 783.99, 659.26, 523.25,  // A5 G5 E5 C5
+      392.00, 523.25, 659.26, 783.99,  // G4 C5 E5 G5
+      880.00, 1046.50, 880.00, 783.99, // A5 C6 A5 G5
+    ];
+    const bassline = [
+      130.81, 130.81, 164.81, 164.81,  // C3 C3 E3 E3
+      174.61, 174.61, 196.00, 196.00,  // F3 F3 G3 G3
+      130.81, 130.81, 164.81, 174.61,  // C3 C3 E3 F3
+      196.00, 196.00, 220.00, 174.61,  // G3 G3 A3 F3
+    ];
+
+    let melodyStep = 0, bassStep = 0;
+    let melodyTimer = null, bassTimer = null, arpeggioTimer = null;
+
+    function playNote(freq, duration, type = "square", vol = 0.12) {
+      if (!ctx || muted) return;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      env.gain.setValueAtTime(0, ctx.currentTime);
+      env.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.01);
+      env.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration * 0.85);
+      osc.connect(env);
+      env.connect(gainNode);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function scheduleMelody() {
+      if (!playing || muted) return;
+      playNote(melody[melodyStep % melody.length], BEAT * 0.82, "square", 0.10);
+      melodyStep++;
+      melodyTimer = setTimeout(scheduleMelody, BEAT * 1000);
+    }
+
+    function scheduleBass() {
+      if (!playing || muted) return;
+      playNote(bassline[bassStep % bassline.length], BEAT * 1.8, "sawtooth", 0.07);
+      bassStep++;
+      bassTimer = setTimeout(scheduleBass, BEAT * 2 * 1000);
+    }
+
+    // Arpeggio accent every 4 beats
+    const arpChord = [523.25, 659.26, 783.99, 1046.50];
+    let arpStep = 0, arpCount = 0;
+    function scheduleArp() {
+      if (!playing || muted) return;
+      if (arpCount % 4 === 0) {
+        for (let i = 0; i < 4; i++) {
+          const t = i * BEAT * 0.25 * 1000;
+          timeouts.push(setTimeout(() => {
+            if (playing && !muted) playNote(arpChord[i], BEAT * 0.2, "triangle", 0.06);
+          }, t));
+        }
+      }
+      arpCount++;
+      arpeggioTimer = setTimeout(scheduleArp, BEAT * 4 * 1000);
+    }
+
+    function start() {
+      if (playing) return;
+      getCtx();
+      if (ctx.state === "suspended") ctx.resume();
+      playing = true;
+      melodyStep = 0; bassStep = 0; arpCount = 0;
+      scheduleMelody();
+      scheduleBass();
+      scheduleArp();
+    }
+
+    function stop() {
+      playing = false;
+      clearTimeout(melodyTimer);
+      clearTimeout(bassTimer);
+      clearTimeout(arpeggioTimer);
+      timeouts.forEach(clearTimeout);
+      timeouts = [];
+    }
+
+    function toggle() {
+      if (muted) {
+        muted = false;
+        start();
+        return false; // now unmuted
+      } else {
+        muted = true;
+        stop();
+        return true; // now muted
+      }
+    }
+
+    return { start, stop, toggle, isMuted: () => muted };
+  })();
+
+  // Wire up the music toggle button
+  const musicBtn = document.getElementById("musicToggleBtn");
+  musicBtn.addEventListener("click", () => {
+    const nowMuted = music.toggle();
+    musicBtn.textContent = nowMuted ? "🔇" : "🎵";
+    musicBtn.classList.toggle("muted", nowMuted);
+    musicBtn.setAttribute("aria-label", nowMuted ? "Unmute music" : "Mute music");
+  });
+
+  // Start music on first meaningful interaction
+  function startMusicOnce() {
+    music.start();
+    document.removeEventListener("click", startMusicOnce);
+    document.removeEventListener("keydown", startMusicOnce);
+  }
+  document.addEventListener("click", startMusicOnce);
+  document.addEventListener("keydown", startMusicOnce);
+</script>
+</body>
+</html>
